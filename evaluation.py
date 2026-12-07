@@ -13,7 +13,8 @@ from dataset.spad import RESOURCE_DIR, unpack_raw
 from models.unet import UNetSeeInDark, load_weights
 
 
-DEFAULT_CHECKPOINT = Path(__file__).resolve().parent / "ckpt" / "best.pth"
+CHECKPOINT_DIR = Path(__file__).resolve().parent / "ckpt"
+DEFAULT_CHECKPOINT = CHECKPOINT_DIR / "best.pth"
 
 
 def add_test_arguments(parser):
@@ -24,7 +25,7 @@ def add_test_arguments(parser):
     parser.add_argument("--batch-size", type=int, default=1)
     parser.add_argument("--num-workers", type=int, default=0)
     parser.add_argument("--max-samples", type=int, help="Limit per evaluation subset")
-    parser.add_argument("--no-lpips", action="store_true", help="Skip LPIPS (no AlexNet weights needed)")
+    parser.add_argument("--no-lpips", action="store_true", help="Report PSNR and SSIM only")
     parser.add_argument("--save-dir", type=Path, help="Save input, prediction and reference sRGB PNGs here")
 
 
@@ -41,7 +42,11 @@ def setup_evaluation(args):
     if not args.no_lpips:
         from lpips import LPIPS
 
-        lpips_model = LPIPS(net="alex", version="0.1").to(device).eval()
+        # The bundled state includes both the AlexNet features and the LPIPS linear layers.
+        lpips_model = LPIPS(net="alex", version="0.1", pnet_rand=True, pretrained=False, verbose=False)
+        state = torch.load(CHECKPOINT_DIR / "lpips_alex.pth", map_location="cpu", weights_only=True)
+        lpips_model.load_state_dict(state)
+        lpips_model.to(device).eval()
     return model, device, lpips_model
 
 

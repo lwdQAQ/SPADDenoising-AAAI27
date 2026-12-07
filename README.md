@@ -11,3 +11,9 @@
   url           = {https://arxiv.org/abs/2608.00489}
 }
 ```
+
+## TODO
+
+- [x] ~~Initial code release~~
+- [ ] Dataset release
+- [ ] Tutorial

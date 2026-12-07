@@ -9,6 +9,9 @@ import rawpy
 from dataset.spad import BLACK_LEVEL, NUM_FRAMES, RESOURCE_DIR, WHITE_LEVEL, SpadCalibration, pack_raw, unpack_raw
 
 
+SPLIT_DIR = Path(__file__).resolve().parent / "splits"
+
+
 def center_crops(packed, crop_height, crop_width):
     _, height, width = packed.shape
     rows, columns = height // crop_height, width // crop_width
@@ -44,7 +47,8 @@ def generate(raw_path, output, calibration, bit_depths, exposure_times, rng):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw-dir", required=True, type=Path, help="SID Sony long-exposure RAW directory")
-    parser.add_argument("--split-file", required=True, type=Path, help="Text file with one RAW path per line, relative to --raw-dir")
+    parser.add_argument("--split-file", type=Path,
+                        help="Override the bundled split list with RAW paths relative to --raw-dir")
     parser.add_argument("--split", required=True, choices=("train", "eval", "test"))
     parser.add_argument("--output-root", required=True, type=Path, help="Output SynSPAD root directory")
     parser.add_argument("--resources-dir", type=Path, default=RESOURCE_DIR)
@@ -53,7 +57,8 @@ def main():
     parser.add_argument("--seed", type=int, default=1)
     args = parser.parse_args()
 
-    paths = [args.raw_dir / line.strip() for line in args.split_file.read_text().splitlines() if line.strip()]
+    split_file = args.split_file if args.split_file is not None else SPLIT_DIR / f"{args.split}.txt"
+    paths = [args.raw_dir / line.strip() for line in split_file.read_text().splitlines() if line.strip()]
     if not paths or len({path.stem for path in paths}) != len(paths):
         parser.error("the split list must contain at least one RAW file and unique file stems")
     for path in paths:
