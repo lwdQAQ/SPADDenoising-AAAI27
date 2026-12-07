@@ -1,5 +1,13 @@
 # Practical Noise Modeling for SPAD Intensity Imaging
 
+## TODO
+
+- [x] ~~Initial code release~~
+- [ ] Dataset release
+- [ ] Tutorial
+
+## Citation
+
 ```bibtex
 @misc{liu2026practicalnoisemodelingspad,
   title         = {Practical Noise Modeling for SPAD Intensity Imaging},
@@ -11,9 +19,3 @@
   url           = {https://arxiv.org/abs/2608.00489}
 }
 ```
-
-## TODO
-
-- [x] ~~Initial code release~~
-- [ ] Dataset release
-- [ ] Tutorial
